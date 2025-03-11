@@ -1,15 +1,20 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import roomRoutes from "./routes/roomRoutes";
 
 dotenv.config();
 
 const app = express();
+
 app.use(cors());
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+app.use("/api/rooms", roomRoutes);
 
 app.get("/", (req, res) => {
-  res.send("Hotel Management API is running 🚀");
+  res.send("Hotel Management API is running");
 });
 
 const PORT = process.env.PORT || 5000;
