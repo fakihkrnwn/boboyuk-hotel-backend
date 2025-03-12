@@ -1,12 +1,13 @@
+// src/routes/roomRoutes.ts
 import express from "express";
-import { getRooms, getRoomById, createRoom, updateRoom, deleteRoom } from "../controllers/roomController";
+import { getRooms, createRoom, updateRoom, deleteRoom } from "../controllers/roomController";
+import { authMiddleware, adminMiddleware } from "../middleware/authMiddleware";
 
 const router = express.Router();
 
-router.get("/", getRooms); // Get all rooms
-router.get("/:id", getRoomById); // Get room by ID
-router.post("/", createRoom); // Create new room
-router.put("/:id", updateRoom); // Update room
-router.delete("/:id", deleteRoom); // Delete room
+router.get("/", getRooms); // Semua user bisa melihat daftar kamar
+router.post("/", authMiddleware, adminMiddleware, createRoom); // Hanya admin yang bisa tambah kamar
+router.put("/:id", authMiddleware, adminMiddleware, updateRoom); // Admin update kamar
+router.delete("/:id", authMiddleware, adminMiddleware, deleteRoom); // Admin hapus kamar
 
 export default router;

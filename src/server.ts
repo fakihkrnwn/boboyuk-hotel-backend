@@ -14,7 +14,7 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// app.use("/api/rooms", roomRoutes);
+app.use("/api/rooms", roomRoutes);
 // app.use("/api/reservations", reservationRoutes);
 // app.use("/api/transactions", transactionRoutes);
 app.use("/api/auth", authRoutes);

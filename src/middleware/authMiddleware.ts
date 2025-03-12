@@ -3,11 +3,12 @@ import jwt from "jsonwebtoken";
 
 const SECRET_KEY = process.env.JWT_SECRET || "secret_key";
 
-export const authenticateJWT = (req: Request, res: Response, next: NextFunction) => {
+export const authMiddleware = (req: Request, res: Response, next: NextFunction): void => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return res.status(403).json({ message: "Unauthorized" });
+    res.status(403).json({ message: "Unauthorized" });
+    return;
   }
 
   const token = authHeader.split(" ")[1];
@@ -17,6 +18,18 @@ export const authenticateJWT = (req: Request, res: Response, next: NextFunction)
     (req as any).user = decoded; // Simpan data user di request
     next();
   } catch (error) {
-    return res.status(403).json({ message: "Invalid token" });
+    res.status(403).json({ message: "Invalid token" });
+    return;
   }
+};
+
+export const adminMiddleware = (req: Request, res: Response, next: NextFunction): void => {
+  const user = (req as any).user;
+
+  if (!user || user.role !== "ADMIN") {
+    res.status(403).json({ message: "Access denied. Admins only." });
+    return;
+  }
+
+  next();
 };
