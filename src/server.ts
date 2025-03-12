@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import roomRoutes from "./routes/roomRoutes";
+import guestRoutes from "./routes/guestRoutes";
+
 import reservationRoutes from "./routes/reservationRoutes";
 import transactionRoutes from "./routes/transactionRoutes";
 import authRoutes from "./routes/authRoutes";
@@ -15,6 +17,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/api/rooms", roomRoutes);
+app.use("/api/guests", guestRoutes);
 // app.use("/api/reservations", reservationRoutes);
 // app.use("/api/transactions", transactionRoutes);
 app.use("/api/auth", authRoutes);
