@@ -14,7 +14,8 @@ datasource db {
 }
 
 model User {
-  username String @id
+  id       String @id @default(uuid())
+  username String @unique
   name     String
   email    String @unique
   phone    String
@@ -28,13 +29,14 @@ enum Role {
 }
 
 model Room {
-  roomNumber Int    @id @default(autoincrement())
+  id         String @id @default(uuid())
+  roomNumber Int    @unique
   roomType   String
   capacity   Int
   price      Float
   status     RoomStatus @default(TERSEDIA)
-  
-  reservations Reservation[]
+
+  reservations      Reservation[]
   cleaningSchedules CleaningSchedule[]
 }
 
@@ -44,14 +46,14 @@ enum RoomStatus {
 }
 
 model CleaningSchedule {
-  id            Int         @id @default(autoincrement())
-  roomNumber    Int         @unique
+  id            String @id @default(uuid())
+  roomId        String @unique
   scheduledDate DateTime
   status        CleaningStatus @default(SCHEDULED)
   assignedStaff String
   notes         String?
-  
-  room Room @relation(fields: [roomNumber], references: [roomNumber])
+
+  room Room @relation(fields: [roomId], references: [id])
 }
 
 enum CleaningStatus {
@@ -60,9 +62,9 @@ enum CleaningStatus {
 }
 
 model Reservation {
-  id            Int      @id @default(autoincrement())
-  roomNumber    Int
-  guestId       Int
+  id            String @id @default(uuid())
+  roomId        String
+  guestId       String
   checkIn       DateTime
   checkOut      DateTime
   status        ReservationStatus @default(PENDING)
@@ -72,11 +74,11 @@ model Reservation {
   bookingDateEnd   DateTime
   notes         String?
   createdAt     DateTime @default(now())
-  
-  room  Room  @relation(fields: [roomNumber], references: [roomNumber])
+
+  room  Room  @relation(fields: [roomId], references: [id])
   guest Guest @relation(fields: [guestId], references: [id])
   payment Payment[]
-  report Report?
+  report  Report?
 }
 
 enum ReservationStatus {
@@ -88,15 +90,15 @@ enum ReservationStatus {
 }
 
 model Payment {
-  id           Int      @id @default(autoincrement())
-  reservationId Int
-  amount       Float
-  paymentMethod PaymentMethod
-  paymentDate  DateTime
-  paymentNotes String?
-  status       PaymentStatus @default(PENDING)
-  createdAt    DateTime @default(now())
-  
+  id             String @id @default(uuid())
+  reservationId  String
+  amount         Float
+  paymentMethod  PaymentMethod
+  paymentDate    DateTime
+  paymentNotes   String?
+  status         PaymentStatus @default(PENDING)
+  createdAt      DateTime @default(now())
+
   reservation Reservation @relation(fields: [reservationId], references: [id])
 }
 
@@ -114,20 +116,20 @@ enum PaymentMethod {
 }
 
 model Guest {
-  id           Int    @id @default(autoincrement())
+  id           String @id @default(uuid())
   firstName    String
   lastName     String
   email        String
   phone        String
   address      String
   idCardNumber String
-  
+
   reservations Reservation[]
 }
 
 model Report {
-  id              Int      @id @default(autoincrement())
-  reservationId   Int      @unique
+  id              String @id @default(uuid())
+  reservationId   String @unique
   income          Float
   dailyReportDate DateTime
 
