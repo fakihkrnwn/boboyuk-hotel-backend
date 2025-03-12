@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import roomRoutes from "./routes/roomRoutes";
 import reservationRoutes from "./routes/reservationRoutes";
 import transactionRoutes from "./routes/transactionRoutes";
+import authRoutes from "./routes/authRoutes";
 
 dotenv.config();
 
@@ -13,9 +14,10 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use("/api/rooms", roomRoutes);
-app.use("/api/reservations", reservationRoutes);
-app.use("/api/transactions", transactionRoutes);
+// app.use("/api/rooms", roomRoutes);
+// app.use("/api/reservations", reservationRoutes);
+// app.use("/api/transactions", transactionRoutes);
+app.use("/api/auth", authRoutes);
 
 app.get("/", (req, res) => {
   res.send("Hotel Management API is running");
