@@ -1,12 +1,14 @@
 import express from "express";
-import { createReservation, getAllReservations, getReservationById, updateReservation, deleteReservation } from "../controllers/reservationController";
+import { getReservations, getReservationById, createReservation, updateReservation, deleteReservation, updateReservationStatus } from "../controllers/reservationController";
+import { authMiddleware } from "../middleware/authMiddleware";
 
 const router = express.Router();
 
-router.post("/", createReservation);
-router.get("/", getAllReservations);
-router.get("/:id", getReservationById);
-router.put("/:id", updateReservation);
-router.delete("/:id", deleteReservation);
+router.get("/", authMiddleware, getReservations);
+router.get("/:id", authMiddleware, getReservationById);
+router.post("/", authMiddleware, createReservation);
+router.put("/:id", authMiddleware, updateReservation);
+router.delete("/:id", authMiddleware, deleteReservation);
+router.patch("/:id/status", authMiddleware, updateReservationStatus);
 
 export default router;

@@ -3,87 +3,129 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
-// Create Reservation
-export const createReservation = async (req: Request, res: Response): Promise<void> => {
-  try {
-    const { guestName, guestEmail, checkIn, checkOut, roomId } = req.body;
-
-    const newReservation = await prisma.reservation.create({
-      data: {
-        guestName,
-        guestEmail,
-        checkIn: new Date(checkIn),
-        checkOut: new Date(checkOut),
-        roomId: Number(roomId),
-      },
-    });
-
-    res.status(201).json(newReservation);
-  } catch (error) {
-    console.error("Error creating reservation:", error);
-    res.status(500).json({ error: "Failed to create reservation" });
-  }
-};
-
-// Get All Reservations
-export const getAllReservations = async (req: Request, res: Response) => {
+// Get all reservations
+export const getReservations = async (req: Request, res: Response) => {
   try {
     const reservations = await prisma.reservation.findMany({
-      include: { room: true }, // Include room data
+      include: {
+        room: true,
+        guest: true,
+        payment: true,
+      },
     });
     res.json(reservations);
   } catch (error) {
-    res.status(500).json({ error: error });
+    res.status(500).json({ message: "Error retrieving reservations", error });
   }
 };
 
-// Get Reservation by ID
+// Get reservation by ID
 export const getReservationById = async (req: Request, res: Response): Promise<void> => {
+  const { id } = req.params;
   try {
-    const { id } = req.params;
-
     const reservation = await prisma.reservation.findUnique({
-      where: { id: Number(id) },
-      include: { room: true },
+      where: { id },
+      include: { room: true, guest: true, payment: true },
     });
-
     if (!reservation) {
       res.status(404).json({ message: "Reservation not found" });
       return;
     }
-
     res.json(reservation);
   } catch (error) {
-    console.error("Error fetching reservation:", error);
-    res.status(500).json({ error: "Failed to fetch reservation" });
+    res.status(500).json({ message: "Error retrieving reservation", error });
   }
 };
 
-// Update Reservation
-export const updateReservation = async (req: Request, res: Response) => {
+// Create reservation
+export const createReservation = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
-    const { guestName, guestEmail, checkIn, checkOut, status } = req.body;
+    const { roomId, guestId, checkIn, checkOut, adults, children, bookingDateStart, bookingDateEnd, notes } = req.body;
 
-    const updatedReservation = await prisma.reservation.update({
-      where: { id: parseInt(id) },
-      data: { guestName, guestEmail, checkIn, checkOut, status },
+    // 1️⃣ Cek apakah kamar ada dan statusnya
+    const room = await prisma.room.findUnique({
+      where: { id: roomId },
     });
 
-    res.json(updatedReservation);
+    if (!room) {
+      res.status(404).json({ message: "Kamar tidak ditemukan" });
+      return;
+    }
+
+    if (room.status === "TERISI") {
+      res.status(400).json({ message: "Kamar ini sudah terisi, silakan pilih kamar lain" });
+      return;
+    }
+
+    // 2️⃣ Cek apakah tamu ada
+    const guest = await prisma.guest.findUnique({
+      where: { id: guestId },
+    });
+
+    if (!guest) {
+      res.status(404).json({ message: "Tamu tidak ditemukan" });
+      return;
+    }
+
+    // 3️⃣ Buat reservasi baru
+    const reservation = await prisma.reservation.create({
+      data: {
+        roomId,
+        guestId,
+        checkIn: new Date(checkIn),
+        checkOut: new Date(checkOut),
+        adults,
+        children,
+        bookingDateStart: new Date(bookingDateStart),
+        bookingDateEnd: new Date(bookingDateEnd),
+        notes,
+      },
+    });
+
+    res.status(201).json({ message: "Reservasi berhasil dibuat", reservation });
   } catch (error) {
-    res.status(500).json({ error: error });
+    console.error(error);
+    res.status(500).json({ message: "Terjadi kesalahan saat membuat reservasi" });
   }
 };
 
-// Delete Reservation
-export const deleteReservation = async (req: Request, res: Response) => {
+// Update reservation
+export const updateReservation = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const data = req.body;
   try {
-    const { id } = req.params;
-    await prisma.reservation.delete({ where: { id: parseInt(id) } });
+    const updatedReservation = await prisma.reservation.update({
+      where: { id },
+      data,
+    });
+    res.json(updatedReservation);
+  } catch (error) {
+    res.status(500).json({ message: "Error updating reservation", error });
+  }
+};
 
+// Delete reservation
+export const deleteReservation = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  try {
+    await prisma.reservation.delete({ where: { id } });
     res.json({ message: "Reservation deleted successfully" });
   } catch (error) {
-    res.status(500).json({ error: error });
+    res.status(500).json({ message: "Error deleting reservation", error });
+  }
+};
+
+// Change reservation status
+export const updateReservationStatus = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const { status } = req.body;
+  try {
+    const updatedReservation = await prisma.reservation.update({
+      where: { id },
+      data: { status },
+    });
+    res.json(updatedReservation);
+  } catch (error) {
+    res.status(500).json({ message: "Error updating reservation status", error });
   }
 };
