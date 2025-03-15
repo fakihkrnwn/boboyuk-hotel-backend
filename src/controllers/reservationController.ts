@@ -4,71 +4,74 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 // Get all reservations
-export const getReservations = async (req: Request, res: Response) => {
+export const getAllReservations = async (req: Request, res: Response) => {
   try {
     const reservations = await prisma.reservation.findMany({
       include: {
-        room: true,
-        guest: true,
-        payment: true,
+        room: true, // Sertakan detail kamar
+        guest: true, // Sertakan detail tamu
       },
     });
+
     res.json(reservations);
   } catch (error) {
-    res.status(500).json({ message: "Error retrieving reservations", error });
+    console.error("Error fetching reservations:", error);
+    res.status(500).json({ message: "Gagal mengambil reservasi", error });
   }
 };
 
 // Get reservation by ID
 export const getReservationById = async (req: Request, res: Response): Promise<void> => {
-  const { id } = req.params;
   try {
+    const { id } = req.params;
+
     const reservation = await prisma.reservation.findUnique({
       where: { id },
-      include: { room: true, guest: true, payment: true },
+      include: {
+        room: true,
+        guest: true,
+      },
     });
+
     if (!reservation) {
-      res.status(404).json({ message: "Reservation not found" });
+      res.status(404).json({ message: "Reservasi tidak ditemukan" });
       return;
     }
+
     res.json(reservation);
   } catch (error) {
-    res.status(500).json({ message: "Error retrieving reservation", error });
+    console.error("Error fetching reservation:", error);
+    res.status(500).json({ message: "Gagal mengambil reservasi", error });
   }
 };
 
 // Create reservation
 export const createReservation = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { roomId, guestId, checkIn, checkOut, adults, children, bookingDateStart, bookingDateEnd, notes } = req.body;
+    const { roomId, guestId, checkIn, checkOut, adults, children, notes } = req.body;
 
-    // 1️⃣ Cek apakah kamar ada dan statusnya
-    const room = await prisma.room.findUnique({
-      where: { id: roomId },
+    // Cek apakah kamar tersedia
+    const existingReservation = await prisma.reservation.findFirst({
+      where: {
+        roomId,
+        status: { not: "CHECKED_OUT" }, // Pastikan tidak ada reservasi aktif di kamar ini
+      },
     });
 
-    if (!room) {
-      res.status(404).json({ message: "Kamar tidak ditemukan" });
+    if (existingReservation) {
+      res.status(400).json({ message: "Kamar sedang ditempati atau dipesan." });
       return;
     }
 
-    if (room.status === "TERISI") {
-      res.status(400).json({ message: "Kamar ini sudah terisi, silakan pilih kamar lain" });
-      return;
-    }
-
-    // 2️⃣ Cek apakah tamu ada
-    const guest = await prisma.guest.findUnique({
-      where: { id: guestId },
-    });
-
+    // Cek apakah tamu sudah terdaftar
+    const guest = await prisma.guest.findUnique({ where: { id: guestId } });
     if (!guest) {
       res.status(404).json({ message: "Tamu tidak ditemukan" });
       return;
     }
 
-    // 3️⃣ Buat reservasi baru
-    const reservation = await prisma.reservation.create({
+    // Buat reservasi baru
+    const newReservation = await prisma.reservation.create({
       data: {
         roomId,
         guestId,
@@ -76,56 +79,53 @@ export const createReservation = async (req: Request, res: Response): Promise<vo
         checkOut: new Date(checkOut),
         adults,
         children,
-        bookingDateStart: new Date(bookingDateStart),
-        bookingDateEnd: new Date(bookingDateEnd),
         notes,
+        status: "PENDING",
       },
     });
 
-    res.status(201).json({ message: "Reservasi berhasil dibuat", reservation });
+    res.status(201).json(newReservation);
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Terjadi kesalahan saat membuat reservasi" });
+    console.error("Error creating reservation:", error);
+    res.status(500).json({ message: "Gagal membuat reservasi", error });
   }
 };
 
 // Update reservation
 export const updateReservation = async (req: Request, res: Response) => {
-  const { id } = req.params;
-  const data = req.body;
   try {
+    const { id } = req.params;
+    const { checkIn, checkOut, status, adults, children, notes } = req.body;
+
     const updatedReservation = await prisma.reservation.update({
       where: { id },
-      data,
+      data: {
+        checkIn: checkIn ? new Date(checkIn) : undefined,
+        checkOut: checkOut ? new Date(checkOut) : undefined,
+        status,
+        adults,
+        children,
+        notes,
+      },
     });
+
     res.json(updatedReservation);
   } catch (error) {
-    res.status(500).json({ message: "Error updating reservation", error });
-  }
-};
-
-// Delete reservation
-export const deleteReservation = async (req: Request, res: Response) => {
-  const { id } = req.params;
-  try {
-    await prisma.reservation.delete({ where: { id } });
-    res.json({ message: "Reservation deleted successfully" });
-  } catch (error) {
-    res.status(500).json({ message: "Error deleting reservation", error });
+    console.error("Error updating reservation:", error);
+    res.status(500).json({ message: "Gagal memperbarui reservasi", error });
   }
 };
 
 // Change reservation status
-export const updateReservationStatus = async (req: Request, res: Response) => {
-  const { id } = req.params;
-  const { status } = req.body;
+export const deleteReservation = async (req: Request, res: Response) => {
   try {
-    const updatedReservation = await prisma.reservation.update({
-      where: { id },
-      data: { status },
-    });
-    res.json(updatedReservation);
+    const { id } = req.params;
+
+    await prisma.reservation.delete({ where: { id } });
+
+    res.json({ message: "Reservasi berhasil dihapus" });
   } catch (error) {
-    res.status(500).json({ message: "Error updating reservation status", error });
+    console.error("Error deleting reservation:", error);
+    res.status(500).json({ message: "Gagal menghapus reservasi", error });
   }
 };
