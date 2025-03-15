@@ -17,8 +17,6 @@ model User {
   id       String @id @default(uuid())
   username String @unique
   name     String
-  email    String @unique
-  phone    String
   password String
   role     Role   @default(USER)
 }
@@ -29,82 +27,74 @@ enum Role {
 }
 
 model Room {
-  id         String @id @default(uuid())
-  roomNumber Int    @unique
-  roomType   String
-  capacity   Int
-  price      Float
-  status     RoomStatus @default(TERSEDIA)
+  id         String     @id @default(uuid())
+  roomNumber Int        @unique
+  status     RoomStatus @default(AVAILABLE)
+  roomTypeId String
 
-  reservations      Reservation[]
-  cleaningSchedules CleaningSchedule[]
+  roomType RoomType @relation(fields: [roomTypeId], references: [id])
+
+  reservations Reservation[]
 }
 
 enum RoomStatus {
-  TERISI
-  TERSEDIA
+  OCCUPIED
+  NEED_CLEAN
+  AVAILABLE
 }
 
-model CleaningSchedule {
-  id            String @id @default(uuid())
-  roomId        String @unique
-  scheduledDate DateTime
-  status        CleaningStatus @default(SCHEDULED)
-  assignedStaff String
-  notes         String?
-
-  room Room @relation(fields: [roomId], references: [id])
-}
-
-enum CleaningStatus {
-  COMPLETED
-  SCHEDULED
+model RoomType {
+  id       String @id @default(uuid())
+  type     String
+  capacity Int
+  facility Json
+  price    Int
+  Room     Room[]
 }
 
 model Reservation {
-  id            String @id @default(uuid())
-  roomId        String
-  guestId       String
-  checkIn       DateTime
-  checkOut      DateTime
-  status        ReservationStatus @default(PENDING)
-  adults        Int
-  children      Int
-  bookingDateStart DateTime
-  bookingDateEnd   DateTime
-  notes         String?
-  createdAt     DateTime @default(now())
+  id        String            @id @default(uuid())
+  roomId    String
+  guestId   String
+  checkIn   DateTime
+  checkOut  DateTime
+  status    ReservationStatus @default(PENDING)
+  adults    Int
+  children  Int
+  notes     String?
+  createdAt DateTime          @default(now())
 
-  room  Room  @relation(fields: [roomId], references: [id])
-  guest Guest @relation(fields: [guestId], references: [id])
+  room    Room      @relation(fields: [roomId], references: [id])
+  guest   Guest     @relation(fields: [guestId], references: [id])
   payment Payment[]
   report  Report?
 }
 
 enum ReservationStatus {
   PENDING
-  CONFIRMED
+  OPEN
   CHECKED_IN
   CHECKED_OUT
   CANCELLED
 }
 
 model Payment {
-  id             String @id @default(uuid())
-  reservationId  String
-  amount         Float
-  paymentMethod  PaymentMethod
-  paymentDate    DateTime
-  paymentNotes   String?
-  status         PaymentStatus @default(PENDING)
-  createdAt      DateTime @default(now())
+  id            String        @id @default(uuid())
+  reservationId String
+  amount        Float
+  paymentMethod PaymentMethod
+  date          DateTime
+  notes         String?
+  status        PaymentStatus @default(PENDING)
+  createdAt     DateTime      @default(now())
 
   reservation Reservation @relation(fields: [reservationId], references: [id])
 }
 
 enum PaymentStatus {
   PENDING
-  PAID
+  COMPLETED
+  FAILED
 }
 
 enum PaymentMethod {
@@ -117,8 +107,7 @@ enum PaymentMethod {
 
 model Guest {
   id           String @id @default(uuid())
-  firstName    String
-  lastName     String
+  name         String
   email        String
   phone        String
   address      String
@@ -128,8 +117,8 @@ model Guest {
 }
 
 model Report {
-  id              String @id @default(uuid())
-  reservationId   String @unique
+  id              String   @id @default(uuid())
+  reservationId   String   @unique
   income          Float
   dailyReportDate DateTime
 
