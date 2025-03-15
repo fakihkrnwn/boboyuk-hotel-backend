@@ -24,7 +24,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
     }
 
     // Buat JWT token
-    const token = jwt.sign({ username: user.username, role: user.role, email: user.email }, SECRET_KEY, { expiresIn: "7d" });
+    const token = jwt.sign({ username: user.username, role: user.role }, SECRET_KEY, { expiresIn: "7d" });
 
     // Kirim data user + token agar NextAuth bisa menggunakannya
     res.json({
@@ -33,22 +33,20 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       token, // JWT untuk sesi login
     });
   } catch (error) {
-    console.log(error);
+    console.error(error);
     res.status(500).json({ message: "Internal server error" });
   }
 };
 
 export const register = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { username, name, email, phone, password } = req.body;
+    const { username, name, password } = req.body;
 
-    // Cek apakah username atau email sudah digunakan
-    const existingUser = await prisma.user.findFirst({
-      where: { OR: [{ username }, { email }] },
-    });
+    // Cek apakah username sudah digunakan
+    const existingUser = await prisma.user.findUnique({ where: { username } });
 
     if (existingUser) {
-      res.status(400).json({ message: "Username atau email sudah terdaftar" });
+      res.status(400).json({ message: "Username sudah terdaftar" });
       return;
     }
 
@@ -60,14 +58,18 @@ export const register = async (req: Request, res: Response): Promise<void> => {
       data: {
         username,
         name,
-        email,
-        phone,
         password: hashedPassword,
         role: "USER", // Default role USER
       },
     });
 
-    res.status(201).json({ message: "Registrasi berhasil", user: { username, email, role: newUser.role } });
+    res.status(201).json({
+      message: "Registrasi berhasil",
+      user: {
+        username: newUser.username,
+        role: newUser.role,
+      },
+    });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Internal server error" });
