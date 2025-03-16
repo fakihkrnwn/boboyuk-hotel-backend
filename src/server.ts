@@ -19,7 +19,7 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use("/api/rooms", roomRoutes);
 app.use("/api/reports", reportRoutes);
-// app.use("/api/guests", guestRoutes);
+app.use("/api/guests", guestRoutes);
 app.use("/api/reservations", reservationRoutes);
 app.use("/api/payment", paymentRoutes);
 app.use("/api/auth", authRoutes);

@@ -3,66 +3,84 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
-// Mendapatkan daftar semua tamu
-export const getGuests = async (req: Request, res: Response) => {
+// ✅ Dapatkan semua tamu
+export const getGuests = async (_req: Request, res: Response) => {
   try {
-    const guests = await prisma.guest.findMany();
+    const guests = await prisma.guest.findMany({
+      include: { reservations: true }, // Menyertakan riwayat reservasi tamu
+    });
     res.json(guests);
   } catch (error) {
-    res.status(500).json({ message: "Error fetching guests", error });
+    console.error("Error fetching guests:", error);
+    res.status(500).json({ message: "Gagal mendapatkan daftar tamu", error });
   }
 };
 
-// Mendapatkan detail tamu berdasarkan ID
+// ✅ Dapatkan detail tamu berdasarkan ID
 export const getGuestById = async (req: Request, res: Response): Promise<void> => {
-  const { id } = req.params;
   try {
-    const guest = await prisma.guest.findUnique({ where: { id } });
+    const { id } = req.params;
+    const guest = await prisma.guest.findUnique({
+      where: { id },
+      include: { reservations: true },
+    });
+
     if (!guest) {
-      res.status(404).json({ message: "Guest not found" });
+      res.status(404).json({ message: "Tamu tidak ditemukan" });
       return;
     }
+
     res.json(guest);
   } catch (error) {
-    res.status(500).json({ message: "Error fetching guest", error });
+    console.error("Error fetching guest:", error);
+    res.status(500).json({ message: "Gagal mendapatkan data tamu", error });
   }
 };
 
-// Menambahkan tamu baru
+// ✅ Tambahkan tamu baru
 export const createGuest = async (req: Request, res: Response) => {
-  const { firstName, lastName, email, phone, address, idCardNumber } = req.body;
   try {
+    const { name, email, phone, address, idCardNumber } = req.body;
+
     const newGuest = await prisma.guest.create({
-      data: { firstName, lastName, email, phone, address, idCardNumber },
+      data: { name, email, phone, address, idCardNumber },
     });
+
     res.status(201).json(newGuest);
   } catch (error) {
-    res.status(500).json({ message: "Error creating guest", error });
+    console.error("Error creating guest:", error);
+    res.status(500).json({ message: "Gagal menambahkan tamu", error });
   }
 };
 
-// Mengupdate informasi tamu
+// ✅ Perbarui informasi tamu
 export const updateGuest = async (req: Request, res: Response) => {
-  const { id } = req.params;
-  const { firstName, lastName, email, phone, address, idCardNumber } = req.body;
   try {
+    const { id } = req.params;
+    const { name, email, phone, address, idCardNumber } = req.body;
+
     const updatedGuest = await prisma.guest.update({
       where: { id },
-      data: { firstName, lastName, email, phone, address, idCardNumber },
+      data: { name, email, phone, address, idCardNumber },
     });
+
     res.json(updatedGuest);
   } catch (error) {
-    res.status(500).json({ message: "Error updating guest", error });
+    console.error("Error updating guest:", error);
+    res.status(500).json({ message: "Gagal memperbarui tamu", error });
   }
 };
 
-// Menghapus tamu
+// ✅ Hapus tamu
 export const deleteGuest = async (req: Request, res: Response) => {
-  const { id } = req.params;
   try {
+    const { id } = req.params;
+
     await prisma.guest.delete({ where: { id } });
-    res.json({ message: "Guest deleted successfully" });
+
+    res.json({ message: "Tamu berhasil dihapus" });
   } catch (error) {
-    res.status(500).json({ message: "Error deleting guest", error });
+    console.error("Error deleting guest:", error);
+    res.status(500).json({ message: "Gagal menghapus tamu", error });
   }
 };
