@@ -5,7 +5,7 @@ import roomRoutes from "./routes/roomRoutes";
 import guestRoutes from "./routes/guestRoutes";
 
 import reservationRoutes from "./routes/reservationRoutes";
-import transactionRoutes from "./routes/transactionRoutes";
+import paymentRoutes from "./routes/paymentRoutes";
 import authRoutes from "./routes/authRoutes";
 
 dotenv.config();
@@ -19,7 +19,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use("/api/rooms", roomRoutes);
 // app.use("/api/guests", guestRoutes);
 app.use("/api/reservations", reservationRoutes);
-// app.use("/api/transactions", transactionRoutes);
+app.use("/api/payment", paymentRoutes);
 app.use("/api/auth", authRoutes);
 
 app.get("/", (req, res) => {
