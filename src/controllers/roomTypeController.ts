@@ -42,11 +42,14 @@ export const createRoomType = async (req: Request, res: Response) => {
   try {
     const { type, capacity, facility, price } = req.body;
 
+    // 🔹 Ubah string fasilitas yang dipisahkan koma jadi array
+    const facilityArray = facility ? facility.split(",").map((item: string) => item.trim()) : [];
+
     const newRoomType = await prisma.roomType.create({
       data: {
         type,
         capacity,
-        facility, // Pastikan facility dikirim dalam bentuk JSON
+        facility: facilityArray, // ✅ Simpan sebagai array
         price,
       },
     });
@@ -64,12 +67,14 @@ export const updateRoomType = async (req: Request, res: Response) => {
     const { id } = req.params;
     const { type, capacity, facility, price } = req.body;
 
+    const facilityArray = facility ? facility.split(",").map((item: string) => item.trim()) : [];
+
     const updatedRoomType = await prisma.roomType.update({
       where: { id },
       data: {
         type,
         capacity,
-        facility,
+        facility: facilityArray, // ✅ Simpan sebagai array
         price,
       },
     });

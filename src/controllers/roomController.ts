@@ -5,7 +5,10 @@ const prisma = new PrismaClient();
 
 export const getRooms = async (req: Request, res: Response) => {
   try {
+    const { roomTypeId } = req.query; // Ambil roomTypeId dari query
+
     const rooms = await prisma.room.findMany({
+      where: roomTypeId ? { roomTypeId: String(roomTypeId) } : {}, // Filter jika ada roomTypeId
       include: {
         roomType: {
           select: {
@@ -18,6 +21,7 @@ export const getRooms = async (req: Request, res: Response) => {
         },
       },
     });
+
     res.json(rooms);
   } catch (error) {
     res.status(500).json({ message: "Gagal mengambil daftar kamar", error });

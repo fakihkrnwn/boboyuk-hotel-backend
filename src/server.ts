@@ -17,6 +17,14 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(
+  cors({
+    origin: "http://localhost:3000", // Ubah sesuai dengan frontend
+    credentials: true, // Penting agar cookies bisa dikirim
+    methods: ["GET", "POST", "PUT", "DELETE"], // Pastikan metode yang diperlukan diizinkan
+    allowedHeaders: ["Content-Type", "Authorization"], // Izinkan header yang dibutuhkan
+  })
+);
 
 app.use("/api/rooms", roomRoutes);
 app.use("/api/room-types", roomTypeRoutes);

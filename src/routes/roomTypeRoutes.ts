@@ -4,6 +4,11 @@ import { authMiddleware } from "../middleware/authMiddleware";
 
 const router = express.Router();
 
+// router.get("/", getRoomTypes);
+// router.get("/:id", getRoomTypeById);
+// router.post("/", createRoomType);
+// router.put("/:id", updateRoomType);
+// router.delete("/:id", deleteRoomType);
 router.get("/", authMiddleware, getRoomTypes);
 router.get("/:id", authMiddleware, getRoomTypeById);
 router.post("/", authMiddleware, createRoomType);

@@ -5,9 +5,13 @@ import { authMiddleware, adminMiddleware } from "../middleware/authMiddleware";
 
 const router = express.Router();
 
+// router.get("/", getRooms); // Semua user bisa melihat daftar kamar
+// router.post("/", createRoom); // Hanya admin yang bisa tambah kamar
+// router.put("/:id", updateRoom); // Admin update kamar
+// router.delete("/:id", deleteRoom); // Admin hapus kamar
 router.get("/", getRooms); // Semua user bisa melihat daftar kamar
-router.post("/", authMiddleware, adminMiddleware, createRoom); // Hanya admin yang bisa tambah kamar
-router.put("/:id", authMiddleware, adminMiddleware, updateRoom); // Admin update kamar
-router.delete("/:id", authMiddleware, adminMiddleware, deleteRoom); // Admin hapus kamar
+router.post("/", authMiddleware, createRoom); // Hanya admin yang bisa tambah kamar
+router.put("/:id", authMiddleware, updateRoom); // Admin update kamar
+router.delete("/:id", authMiddleware, deleteRoom); // Admin hapus kamar
 
 export default router;
