@@ -7,12 +7,68 @@ const prisma = new PrismaClient();
 export const getGuests = async (_req: Request, res: Response) => {
   try {
     const guests = await prisma.guest.findMany({
-      include: { reservations: true }, // Menyertakan riwayat reservasi tamu
+      include: {
+        reservations: {
+          where: {
+            status: { in: ["OPEN", "CHECKED_IN", "CHECKED_OUT"] },
+          },
+          include: { room: true }, // ✅ Tambahkan data kamar
+        },
+      },
     });
+
     res.json(guests);
   } catch (error) {
     console.error("Error fetching guests:", error);
     res.status(500).json({ message: "Gagal mendapatkan daftar tamu", error });
+  }
+};
+
+export const getGuestHistory = async (_req: Request, res: Response) => {
+  try {
+    const guests = await prisma.guest.findMany({
+      where: {
+        reservations: {
+          some: { status: { in: ["CHECKED_OUT", "CANCELLED"] } }, // Tamu yang pernah menginap
+        },
+      },
+      include: {
+        reservations: {
+          where: { status: { in: ["CHECKED_OUT", "CANCELLED"] } }, // Hanya reservasi yang sudah selesai
+          include: {
+            room: {
+              include: { roomType: true }, // Ambil informasi tipe kamar
+            },
+          },
+          orderBy: { checkIn: "desc" },
+        },
+      },
+    });
+
+    res.json(guests);
+  } catch (error) {
+    console.error("Error fetching guest history:", error);
+    res.status(500).json({ message: "Gagal mendapatkan riwayat tamu", error });
+  }
+};
+
+export const findGuestByIdCard = async (req: Request, res: Response): Promise<void> => {
+  const { idCardNumber } = req.params;
+
+  try {
+    const guest = await prisma.guest.findUnique({
+      where: { idCardNumber },
+    });
+
+    if (!guest) {
+      res.status(404).json({ message: "Guest not found" });
+      return;
+    }
+
+    res.json(guest);
+  } catch (error) {
+    console.error("Error fetching guest:", error);
+    res.status(500).json({ message: "Error fetching guest", error });
   }
 };
 
@@ -38,15 +94,26 @@ export const getGuestById = async (req: Request, res: Response): Promise<void> =
 };
 
 // ✅ Tambahkan tamu baru
-export const createGuest = async (req: Request, res: Response) => {
+export const createGuest = async (req: Request, res: Response): Promise<void> => {
   try {
     const { name, email, phone, address, idCardNumber } = req.body;
 
-    const newGuest = await prisma.guest.create({
+    // 🔹 Cek apakah ID Card sudah ada di database
+    let guest = await prisma.guest.findUnique({
+      where: { idCardNumber },
+    });
+
+    if (guest) {
+      res.status(409).json({ message: "Guest with this ID Card already exists" });
+      return;
+    }
+
+    // 🔹 Jika belum ada, buat guest baru
+    guest = await prisma.guest.create({
       data: { name, email, phone, address, idCardNumber },
     });
 
-    res.status(201).json(newGuest);
+    res.status(201).json(guest);
   } catch (error) {
     console.error("Error creating guest:", error);
     res.status(500).json({ message: "Gagal menambahkan tamu", error });

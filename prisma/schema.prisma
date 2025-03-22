@@ -1,86 +1,86 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
+  // This is your Prisma schema file,
+  // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+  // Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+  // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
-generator client {
-  provider = "prisma-client-js"
-}
+  generator client {
+    provider = "prisma-client-js"
+  }
 
-datasource db {
-  provider = "mysql"
-  url      = env("DATABASE_URL")
-}
+  datasource db {
+    provider = "mysql"
+    url      = env("DATABASE_URL")
+  }
 
-model User {
-  id       String @id @default(uuid())
-  username String @unique
-  name     String
-  password String
-  role     Role   @default(USER)
-}
+  model User {
+    id       String @id @default(uuid())
+    username String @unique
+    name     String
+    password String
+    role     Role   @default(USER)
+  }
 
-enum Role {
-  USER
-  ADMIN
-}
+  enum Role {
+    USER
+    ADMIN
+  }
 
-model Room {
-  id         String     @id @default(uuid())
-  roomNumber Int        @unique
-  status     RoomStatus @default(AVAILABLE)
-  roomTypeId String
+  model Room {
+    id         String     @id @default(uuid())
+    roomNumber Int        @unique
+    status     RoomStatus @default(AVAILABLE)
+    roomTypeId String
 
-  roomType RoomType @relation(fields: [roomTypeId], references: [id])
+    roomType RoomType @relation(fields: [roomTypeId], references: [id])
 
-  reservations Reservation[]
-}
+    reservations Reservation[]
+  }
 
-enum RoomStatus {
-  OCCUPIED
-  NEED_CLEAN
-  AVAILABLE
-}
+  enum RoomStatus {
+    OCCUPIED
+    NEED_CLEAN
+    AVAILABLE
+  }
 
-model RoomType {
-  id       String @id @default(uuid())
-  type     String
-  capacity Int
-  facility Json
-  price    Int
-  Room     Room[]
-}
+  model RoomType {
+    id       String @id @default(uuid())
+    type     String
+    capacity Int
+    facility Json
+    price    Int
+    Room     Room[]
+  }
 
-model Reservation {
-  id        String            @id @default(uuid())
-  roomId    String
-  guestId   String
-  checkIn   DateTime
-  checkOut  DateTime
-  status    ReservationStatus @default(PENDING)
-  adults    Int
-  children  Int
-  notes     String?
-  createdAt DateTime          @default(now())
+  model Reservation {
+    id        String            @id @default(uuid())
+    roomId    String
+    guestId   String
+    checkIn   DateTime
+    checkOut  DateTime
+    status    ReservationStatus @default(PENDING)
+    adults    Int
+    children  Int
+    notes     String?
+    createdAt DateTime          @default(now())
 
-  room    Room      @relation(fields: [roomId], references: [id])
-  guest   Guest     @relation(fields: [guestId], references: [id])
-  payment Payment[]
-  report  Report?
-}
+    room    Room      @relation(fields: [roomId], references: [id])
+    guest   Guest     @relation(fields: [guestId], references: [id])
+    payment Payment[]
+    report  Report?
+  }
 
-enum ReservationStatus {
-  PENDING
-  OPEN
-  CHECKED_IN
-  CHECKED_OUT
-  CANCELLED
-}
+  enum ReservationStatus {
+    PENDING
+    OPEN
+    CHECKED_IN
+    CHECKED_OUT
+    CANCELLED
+  }
 
-model Payment {
+  model Payment {
   id            String        @id @default(uuid())
-  reservationId String
+  reservationId String        @unique // ✅ Tetap unik karena 1 reservasi hanya boleh punya 1 payment
   amount        Float
   paymentMethod PaymentMethod
   date          DateTime
@@ -88,39 +88,40 @@ model Payment {
   status        PaymentStatus @default(PENDING)
   createdAt     DateTime      @default(now())
 
-  reservation Reservation @relation(fields: [reservationId], references: [id])
+  reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade) // ✅ Pastikan ada onDelete: Cascade
 }
 
-enum PaymentStatus {
-  PENDING
-  COMPLETED
-  FAILED
-}
 
-enum PaymentMethod {
-  CASH
-  CREDIT_CARD
-  DEBIT_CARD
-  TRANSFER
-  OTHER
-}
+  enum PaymentStatus {
+    PENDING
+    COMPLETED
+    FAILED
+  }
 
-model Guest {
-  id           String @id @default(uuid())
-  name         String
-  email        String
-  phone        String
-  address      String
-  idCardNumber String
+  enum PaymentMethod {
+    CASH
+    CREDIT_CARD
+    DEBIT_CARD
+    TRANSFER
+    OTHER
+  }
 
-  reservations Reservation[]
-}
+  model Guest {
+    id           String @id @default(uuid())
+    name         String
+    email        String
+    phone        String
+    address      String
+    idCardNumber String @unique
 
-model Report {
-  id              String   @id @default(uuid())
-  reservationId   String   @unique
-  income          Float
-  dailyReportDate DateTime
+    reservations Reservation[]
+  }
 
-  reservation Reservation @relation(fields: [reservationId], references: [id])
-}
+  model Report {
+    id              String   @id @default(uuid())
+    reservationId   String   @unique
+    income          Float
+    dailyReportDate DateTime
+
+    reservation Reservation @relation(fields: [reservationId], references: [id])
+  }

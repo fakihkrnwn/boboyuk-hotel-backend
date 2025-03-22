@@ -95,6 +95,29 @@ export const updateRoom = async (req: Request, res: Response): Promise<void> => 
   }
 };
 
+// 🔹 API untuk mengubah status kamar (misalnya setelah reservasi dibuat)
+export const updateRoomStatus = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const id: string = req.params.id;
+    const { status } = req.body;
+
+    if (!["AVAILABLE", "OCCUPIED", "MAINTENANCE"].includes(status)) {
+      res.status(400).json({ message: "Status kamar tidak valid" });
+      return;
+    }
+
+    const updatedRoom = await prisma.room.update({
+      where: { id },
+      data: { status },
+    });
+
+    res.json(updatedRoom);
+  } catch (error) {
+    console.error("Error updating room status:", error);
+    res.status(500).json({ message: "Gagal mengupdate status kamar", error });
+  }
+};
+
 // Menghapus kamar berdasarkan id (Admin Only)
 export const deleteRoom = async (req: Request, res: Response): Promise<void> => {
   try {

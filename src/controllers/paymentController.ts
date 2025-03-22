@@ -21,10 +21,10 @@ export const createPayment = async (req: Request, res: Response): Promise<void> 
     // Buat pembayaran baru
     const payment = await prisma.payment.create({
       data: {
-        reservationId,
+        reservationId, // ✅ Cukup kirim ID reservasi, Prisma otomatis menghubungkan
         amount,
-        paymentMethod,
-        notes,
+        paymentMethod: paymentMethod || "OTHER", // ✅ Pastikan tidak `null`
+        notes: notes || "",
         date: new Date(),
         status: "PENDING",
       },
