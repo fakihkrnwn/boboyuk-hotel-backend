@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { PrismaClient } from "@prisma/client";
+import { startOfDay, endOfDay, startOfMonth, endOfMonth, parseISO } from "date-fns";
 
 const prisma = new PrismaClient();
 
@@ -64,6 +65,134 @@ export const getReportById = async (req: Request, res: Response): Promise<void> 
     res.json(report);
   } catch (error) {
     console.error("Error fetching report:", error);
+    res.status(500).json({ message: "Gagal mendapatkan laporan", error });
+  }
+};
+
+export const getReportSummary = async (req: Request, res: Response) => {
+  try {
+    const { date, month } = req.query;
+    let startDate: Date;
+    let endDate: Date;
+
+    if (date) {
+      // Laporan Harian
+      const parsedDate = parseISO(date as string);
+      startDate = startOfDay(parsedDate);
+      endDate = endOfDay(parsedDate);
+    } else if (month) {
+      // Laporan Bulanan
+      const parsedMonth = parseISO(`${month}-01`);
+      startDate = startOfMonth(parsedMonth);
+      endDate = endOfMonth(parsedMonth);
+    } else {
+      // Default ke hari ini
+      const today = new Date();
+      startDate = startOfDay(today);
+      endDate = endOfDay(today);
+    }
+
+    // 🔹 Total Reservasi dalam periode
+    const totalReservations = await prisma.reservation.count({
+      where: {
+        createdAt: {
+          gte: startDate,
+          lte: endDate,
+        },
+      },
+    });
+
+    // 🔹 Total Income (dari pembayaran sukses)
+    const totalIncome = await prisma.payment.aggregate({
+      _sum: {
+        amount: true,
+      },
+      where: {
+        status: "COMPLETED",
+        date: {
+          gte: startDate,
+          lte: endDate,
+        },
+      },
+    });
+
+    // 🔹 Tingkat Hunian (jumlah kamar yang terisi dibanding total kamar)
+    const totalRooms = await prisma.room.count();
+    const occupiedRooms = await prisma.room.count({
+      where: {
+        status: "OCCUPIED",
+      },
+    });
+
+    const occupancyRate = totalRooms > 0 ? (occupiedRooms / totalRooms) * 100 : 0;
+
+    // 🔹 Response JSON
+    res.json({
+      startDate,
+      endDate,
+      totalReservations,
+      totalIncome: totalIncome._sum.amount || 0,
+      occupancyRate: Math.round(occupancyRate),
+    });
+  } catch (error) {
+    console.error("Error fetching report summary:", error);
+    res.status(500).json({ message: "Gagal mendapatkan laporan", error });
+  }
+};
+
+export const getReportList = async (req: Request, res: Response) => {
+  try {
+    const { date, month } = req.query;
+    let startDate: Date;
+    let endDate: Date;
+
+    if (date) {
+      // Laporan Harian
+      const parsedDate = parseISO(date as string);
+      startDate = startOfDay(parsedDate);
+      endDate = endOfDay(parsedDate);
+    } else if (month) {
+      // Laporan Bulanan
+      const parsedMonth = parseISO(`${month}-01`);
+      startDate = startOfMonth(parsedMonth);
+      endDate = endOfMonth(parsedMonth);
+    } else {
+      // Default ke hari ini
+      const today = new Date();
+      startDate = startOfDay(today);
+      endDate = endOfDay(today);
+    }
+
+    // 🔹 Ambil daftar reservasi dalam rentang waktu yang dipilih
+    const reservations = await prisma.reservation.findMany({
+      where: {
+        createdAt: {
+          gte: startDate,
+          lte: endDate,
+        },
+      },
+      include: {
+        guest: true,
+        room: {
+          include: { roomType: true }, // 🔹 Tambahkan ini untuk mendapatkan tipe kamar
+        },
+        payment: true, // 🔹 Pastikan payment memang array jika bisa ada lebih dari satu
+      },
+    });
+
+    // 🔹 Format data yang dikirim ke frontend
+    const reportList = reservations.map((res) => ({
+      reservationId: res.id,
+      guestName: res.guest.name,
+      roomType: res.room.roomType?.type || "Unknown", // 🔹 Perbaiki akses tipe kamar
+      totalAmount: res.payment.length > 0 ? res.payment[0].amount : 0, // 🔹 Ambil pembayaran pertama
+      paymentStatus: res.payment.length > 0 ? res.payment[0].status : "PENDING", // 🔹 Ambil status pembayaran pertama
+      reservationDate: res.createdAt,
+    }));
+
+    res.json(reportList);
+  } catch (error) {
+    console.error("Error fetching report list:", error);
     res.status(500).json({ message: "Gagal mendapatkan laporan", error });
   }
 };
