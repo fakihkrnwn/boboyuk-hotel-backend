@@ -7,16 +7,17 @@ const prisma = new PrismaClient();
 export const createPayment = async (req: Request, res: Response): Promise<void> => {
   try {
     const { reservationId, amount, paymentMethod, notes } = req.body;
+    console.log("Received payment data:", req.body); // ✅ Tambahkan log
 
     // Cek apakah reservasi ada
-    const reservation = await prisma.reservation.findUnique({
-      where: { id: reservationId },
-    });
+    // const reservation = await prisma.reservation.findUnique({
+    //   where: { id: reservationId },
+    // });
 
-    if (!reservation) {
-      res.status(404).json({ message: "Reservasi tidak ditemukan" });
-      return;
-    }
+    // // if (!reservation) {
+    // //   res.status(404).json({ message: "Reservasi tidak ditemukan" });
+    // //   return;
+    // // }
 
     // Buat pembayaran baru
     const payment = await prisma.payment.create({

@@ -12,6 +12,7 @@ const router = express.Router();
 
 router.post("/", createPayment);
 router.get("/", getPayments);
+// router.post("/online-reservation", createOnlineReservation);
 router.get("/:id", getPaymentById);
 router.patch("/:id", updatePaymentStatus);
 router.delete("/:id", deletePayment);
