@@ -81,7 +81,7 @@ enum ReservationStatus {
 
 model Payment {
   id            String        @id @default(uuid())
-  reservationId String        @unique // ✅ Tetap unik karena 1 reservasi hanya boleh punya 1 payment
+  reservationId String?       @unique // Jadikan opsional
   amount        Float
   paymentMethod PaymentMethod
   date          DateTime
@@ -89,7 +89,7 @@ model Payment {
   status        PaymentStatus @default(PENDING)
   createdAt     DateTime      @default(now())
 
-  reservation       Reservation        @relation(fields: [reservationId], references: [id], onDelete: Cascade) // ✅ Pastikan ada onDelete: Cascade
+  reservation       Reservation?        @relation(fields: [reservationId], references: [id], onDelete: Cascade) // Jadikan opsional
   OnlineReservation OnlineReservation?
 }
 
@@ -148,6 +148,8 @@ model OnlineReservation {
 
 enum OnlineReservationStatus {
   PENDING
-  PAID
+  OPEN
+  CHECKED_IN
+  CHECKED_OUT
   CANCELLED
 }

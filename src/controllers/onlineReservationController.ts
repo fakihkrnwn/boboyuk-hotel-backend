@@ -6,7 +6,7 @@ const prisma = new PrismaClient();
 // ✅ Buat reservasi online baru
 export const createOnlineReservation = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { fullName, email, phone, checkIn, checkOut, adults, children, roomId } = req.body;
+    const { fullName, email, phone, checkIn, checkOut, adults, children, roomId, paymentId } = req.body;
 
     // Pastikan kamar yang dipilih benar-benar tersedia
     const selectedRoom = await prisma.room.findUnique({
@@ -23,6 +23,7 @@ export const createOnlineReservation = async (req: Request, res: Response): Prom
       data: {
         fullName,
         email,
+        paymentId,
         phone,
         checkIn: new Date(checkIn),
         checkOut: new Date(checkOut),
@@ -40,46 +41,87 @@ export const createOnlineReservation = async (req: Request, res: Response): Prom
   }
 };
 
-// ✅ Proses pembayaran reservasi online
-export const payOnlineReservation = async (req: Request, res: Response): Promise<void> => {
-  try {
-    const { id } = req.params;
-    const { amount, paymentMethod, notes } = req.body;
+export const updateReservationPayment = async (req: Request, res: Response): Promise<void> => {
+  const { id } = req.params;
+  console.log("Reservation ID:", id);
 
-    // Cek apakah reservasi online ada
+  try {
     const onlineReservation = await prisma.onlineReservation.findUnique({
-      where: { id },
+      where: { id: id },
+      include: { payment: true }, // Pastikan data pembayaran ikut di-fetch
     });
 
     if (!onlineReservation) {
-      res.status(404).json({ message: "Reservasi online tidak ditemukan" });
+      res.status(404).json({ message: "Reservasi tidak ditemukan" });
       return;
     }
 
-    // Buat pembayaran
-    const payment = await prisma.payment.create({
-      data: {
-        amount,
-        paymentMethod: paymentMethod || "OTHER",
-        notes: notes || "",
-        date: new Date(),
-        status: "PENDING",
-        reservation: { connect: { id } },
-      },
+    if (!onlineReservation.payment) {
+      res.status(400).json({ message: "Pembayaran belum ada" });
+      return;
+    }
+
+    // Update status pembayaran menjadi COMPLETED
+    await prisma.payment.update({
+      where: { id: onlineReservation.payment.id },
+      data: { status: "COMPLETED" },
     });
 
-    // Update reservasi online dengan ID pembayaran
+    // Update status reservasi menjadi OPEN
     await prisma.onlineReservation.update({
-      where: { id },
-      data: { paymentId: payment.id, status: "PAID" },
+      where: { id: id },
+      data: { status: "OPEN" },
     });
 
-    res.status(201).json({ message: "Pembayaran berhasil", payment });
+    res.json({ message: "Pembayaran dikonfirmasi, reservasi dibuka" });
+    return;
   } catch (error) {
-    console.error("Error processing payment:", error);
-    res.status(500).json({ message: "Gagal memproses pembayaran", error });
+    console.error("Error confirming online payment:", error);
+    res.status(500).json({ message: "Terjadi kesalahan pada server" });
+    return;
   }
 };
+
+// ✅ Proses pembayaran reservasi online
+// export const payOnlineReservation = async (req: Request, res: Response): Promise<void> => {
+//   try {
+//     const { id } = req.params;
+//     const { amount, paymentMethod, notes } = req.body;
+
+//     // Cek apakah reservasi online ada
+//     const onlineReservation = await prisma.onlineReservation.findUnique({
+//       where: { id },
+//     });
+
+//     if (!onlineReservation) {
+//       res.status(404).json({ message: "Reservasi online tidak ditemukan" });
+//       return;
+//     }
+
+//     // Buat pembayaran
+//     const payment = await prisma.payment.create({
+//       data: {
+//         amount,
+//         paymentMethod: paymentMethod || "OTHER",
+//         notes: notes || "",
+//         date: new Date(),
+//         status: "PENDING",
+//         reservation: { connect: { id } },
+//       },
+//     });
+
+//     // Update reservasi online dengan ID pembayaran
+//     await prisma.onlineReservation.update({
+//       where: { id },
+//       data: { paymentId: payment.id, status: "PAID" },
+//     });
+
+//     res.status(201).json({ message: "Pembayaran berhasil", payment });
+//   } catch (error) {
+//     console.error("Error processing payment:", error);
+//     res.status(500).json({ message: "Gagal memproses pembayaran", error });
+//   }
+// };
 
 // ✅ Ambil semua reservasi online
 export const getOnlineReservations = async (_req: Request, res: Response) => {
@@ -116,71 +158,71 @@ export const getOnlineReservationById = async (req: Request, res: Response): Pro
 };
 
 // ✅ Admin mengonfirmasi reservasi online menjadi reservasi utama
-export const confirmOnlineReservation = async (req: Request, res: Response): Promise<void> => {
-  try {
-    const { id } = req.params;
+// export const confirmOnlineReservation = async (req: Request, res: Response): Promise<void> => {
+//   try {
+//     const { id } = req.params;
 
-    // Ambil reservasi online
-    const onlineReservation = await prisma.onlineReservation.findUnique({
-      where: { id },
-    });
+//     // Ambil reservasi online
+//     const onlineReservation = await prisma.onlineReservation.findUnique({
+//       where: { id },
+//     });
 
-    if (!onlineReservation) {
-      res.status(404).json({ message: "Reservasi online tidak ditemukan" });
-      return;
-    }
+//     if (!onlineReservation) {
+//       res.status(404).json({ message: "Reservasi online tidak ditemukan" });
+//       return;
+//     }
 
-    if (onlineReservation.status !== "PAID") {
-      res.status(400).json({ message: "Reservasi belum dibayar" });
-      return;
-    }
+//     if (onlineReservation.status !== "PAID") {
+//       res.status(400).json({ message: "Reservasi belum dibayar" });
+//       return;
+//     }
 
-    // Ambil kamar yang sudah dipilih saat booking
-    const selectedRoom = await prisma.room.findUnique({
-      where: { id: onlineReservation.roomId },
-    });
+//     // Ambil kamar yang sudah dipilih saat booking
+//     const selectedRoom = await prisma.room.findUnique({
+//       where: { id: onlineReservation.roomId },
+//     });
 
-    if (!selectedRoom || selectedRoom.status !== "AVAILABLE") {
-      res.status(400).json({ message: "Kamar yang dipilih tidak tersedia atau sudah ditempati" });
-      return;
-    }
+//     if (!selectedRoom || selectedRoom.status !== "AVAILABLE") {
+//       res.status(400).json({ message: "Kamar yang dipilih tidak tersedia atau sudah ditempati" });
+//       return;
+//     }
 
-    // Buat Guest
-    const guest = await prisma.guest.create({
-      data: {
-        name: onlineReservation.fullName,
-        email: onlineReservation.email,
-        phone: onlineReservation.phone,
-        address: "",
-        idCardNumber: "",
-      },
-    });
+//     // Buat Guest
+//     const guest = await prisma.guest.create({
+//       data: {
+//         name: onlineReservation.fullName,
+//         email: onlineReservation.email,
+//         phone: onlineReservation.phone,
+//         address: "",
+//         idCardNumber: "",
+//       },
+//     });
 
-    // Buat reservasi utama
-    const reservation = await prisma.reservation.create({
-      data: {
-        roomId: onlineReservation.roomId,
-        guestId: guest.id,
-        checkIn: onlineReservation.checkIn,
-        checkOut: onlineReservation.checkOut,
-        adults: onlineReservation.adults,
-        children: onlineReservation.children,
-        status: "PENDING",
-      },
-    });
+//     // Buat reservasi utama
+//     const reservation = await prisma.reservation.create({
+//       data: {
+//         roomId: onlineReservation.roomId,
+//         guestId: guest.id,
+//         checkIn: onlineReservation.checkIn,
+//         checkOut: onlineReservation.checkOut,
+//         adults: onlineReservation.adults,
+//         children: onlineReservation.children,
+//         status: "PENDING",
+//       },
+//     });
 
-    // Update status kamar menjadi "OCCUPIED"
-    await prisma.room.update({
-      where: { id: onlineReservation.roomId },
-      data: { status: "OCCUPIED" },
-    });
+//     // Update status kamar menjadi "OCCUPIED"
+//     await prisma.room.update({
+//       where: { id: onlineReservation.roomId },
+//       data: { status: "OCCUPIED" },
+//     });
 
-    // Hapus reservasi online setelah dikonfirmasi
-    await prisma.onlineReservation.delete({ where: { id } });
+//     // Hapus reservasi online setelah dikonfirmasi
+//     await prisma.onlineReservation.delete({ where: { id } });
 
-    res.status(201).json({ message: "Reservasi berhasil dikonfirmasi", reservation });
-  } catch (error) {
-    console.error("Error confirming online reservation:", error);
-    res.status(500).json({ message: "Gagal mengonfirmasi reservasi", error });
-  }
-};
+//     res.status(201).json({ message: "Reservasi berhasil dikonfirmasi", reservation });
+//   } catch (error) {
+//     console.error("Error confirming online reservation:", error);
+//     res.status(500).json({ message: "Gagal mengonfirmasi reservasi", error });
+//   }
+// };
