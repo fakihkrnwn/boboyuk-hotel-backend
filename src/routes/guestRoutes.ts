@@ -4,12 +4,12 @@ import { authMiddleware } from "../middleware/authMiddleware";
 
 const router = express.Router();
 
-router.get("/", getGuests);
-router.get("/history", getGuestHistory);
-router.get("/:id", getGuestById);
-router.get("/find/:idCardNumber", findGuestByIdCard);
-router.post("/", createGuest);
-router.put("/:id", updateGuest);
-router.delete("/:id", deleteGuest);
+router.get("/", getGuests); //check
+router.get("/history", getGuestHistory); //check
+// router.get("/:id", getGuestById);
+router.get("/find/:idCardNumber", findGuestByIdCard); //check
+router.post("/", createGuest); //check
+// router.put("/:id", updateGuest);
+// router.delete("/:id", deleteGuest);
 
 export default router;

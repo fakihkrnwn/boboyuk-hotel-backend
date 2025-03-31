@@ -35,7 +35,6 @@ model Room {
   roomType RoomType @relation(fields: [roomTypeId], references: [id])
 
   reservations      Reservation[]
-  OnlineReservation OnlineReservation[]
 }
 
 enum RoomStatus {
@@ -54,22 +53,31 @@ model RoomType {
 }
 
 model Reservation {
-  id        String            @id @default(uuid())
-  roomId    String
-  guestId   String
-  checkIn   DateTime
-  checkOut  DateTime
-  status    ReservationStatus @default(PENDING)
-  adults    Int
-  children  Int
-  notes     String?
-  createdAt DateTime          @default(now())
+  id             String            @id @default(uuid())
+  roomId         String
+  guestId        String
+  checkIn        DateTime
+  checkOut       DateTime
+  status         ReservationStatus @default(PENDING)
+  adults         Int
+  children       Int
+  notes         String?
+  createdAt      DateTime          @default(now())
+
+  reservationType ReservationType @default(WALK_IN)
 
   room    Room      @relation(fields: [roomId], references: [id])
   guest   Guest     @relation(fields: [guestId], references: [id])
   payment Payment[]
+
   report  Report?
 }
+
+enum ReservationType {
+  WALK_IN
+  ONLINE
+}
+
 
 enum ReservationStatus {
   PENDING
@@ -81,7 +89,7 @@ enum ReservationStatus {
 
 model Payment {
   id            String        @id @default(uuid())
-  reservationId String?       @unique // Jadikan opsional
+  reservationId String?       @unique
   amount        Float
   paymentMethod PaymentMethod
   date          DateTime
@@ -89,9 +97,9 @@ model Payment {
   status        PaymentStatus @default(PENDING)
   createdAt     DateTime      @default(now())
 
-  reservation       Reservation?        @relation(fields: [reservationId], references: [id], onDelete: Cascade) // Jadikan opsional
-  OnlineReservation OnlineReservation?
+  reservation Reservation? @relation(fields: [reservationId], references: [id], onDelete: Cascade)
 }
+
 
 enum PaymentStatus {
   PENDING
@@ -113,7 +121,7 @@ model Guest {
   email        String
   phone        String
   address      String
-  idCardNumber String @unique
+  idCardNumber String
 
   reservations Reservation[]
 }
@@ -125,31 +133,4 @@ model Report {
   dailyReportDate DateTime
 
   reservation Reservation @relation(fields: [reservationId], references: [id])
-}
-
-model OnlineReservation {
-  id        String                  @id @default(uuid())
-  fullName  String
-  email     String
-  phone     String
-  checkIn   DateTime
-  checkOut  DateTime
-  adults    Int
-  children  Int
-  roomId    String
-  status    OnlineReservationStatus @default(PENDING)
-  paymentId String?                 @unique
-
-  room    Room     @relation(fields: [roomId], references: [id])
-  payment Payment? @relation(fields: [paymentId], references: [id])
-
-  createdAt DateTime @default(now())
-}
-
-enum OnlineReservationStatus {
-  PENDING
-  OPEN
-  CHECKED_IN
-  CHECKED_OUT
-  CANCELLED
 }

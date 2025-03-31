@@ -22,7 +22,7 @@ export const createPayment = async (req: Request, res: Response): Promise<void> 
     // Buat pembayaran baru
     const payment = await prisma.payment.create({
       data: {
-        reservationId: reservationId || null, // Biarkan null jika untuk OnlineReservation
+        reservationId, // Biarkan null jika untuk OnlineReservation
         amount,
         paymentMethod: paymentMethod || "OTHER", // ✅ Pastikan tidak `null`
         notes: notes || "",

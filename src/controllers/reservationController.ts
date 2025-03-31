@@ -50,7 +50,7 @@ export const getReservationById = async (req: Request, res: Response): Promise<v
 // Create reservation
 export const createReservation = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { roomId, guestId, checkIn, checkOut, adults, children, notes } = req.body;
+    const { roomId, guestId, checkIn, checkOut, adults, children, reservationType, notes } = req.body;
 
     // Cek apakah kamar tersedia
     // const existingReservation = await prisma.reservation.findFirst({
@@ -82,6 +82,7 @@ export const createReservation = async (req: Request, res: Response): Promise<vo
         adults,
         children,
         notes,
+        reservationType,
         status: "PENDING",
       },
     });
@@ -319,5 +320,72 @@ export const getInvoiceByReservationId = async (req: Request, res: Response): Pr
   } catch (error) {
     console.error("Error fetching invoice:", error);
     res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+// Create online reservation (user)
+export const createOnlineReservation = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { roomId, guestData, checkIn, checkOut, adults, children, reservationType, notes, paymentMethod, amount } = req.body;
+
+    // Cek apakah kamar tersedia
+    const existingReservation = await prisma.reservation.findFirst({
+      where: {
+        roomId,
+        status: { not: "CHECKED_OUT" }, // Pastikan tidak ada reservasi aktif
+      },
+    });
+
+    if (existingReservation) {
+      res.status(400).json({ message: "Kamar sedang ditempati atau sudah dipesan." });
+      return;
+    }
+
+    // Cek apakah tamu sudah ada berdasarkan email
+    let guest = await prisma.guest.findFirst({ where: { email: guestData.email } });
+
+    if (!guest) {
+      // Jika tidak ada, buat akun guest baru
+      guest = await prisma.guest.create({
+        data: {
+          name: guestData.name,
+          email: guestData.email,
+          phone: guestData.phone,
+          address: guestData.address,
+          idCardNumber: "",
+        },
+      });
+    }
+
+    // Buat reservasi baru
+    const newReservation = await prisma.reservation.create({
+      data: {
+        roomId,
+        guestId: guest.id,
+        checkIn: new Date(checkIn),
+        checkOut: new Date(checkOut),
+        adults,
+        children,
+        notes,
+        reservationType,
+        status: "PENDING",
+      },
+    });
+
+    // Buat pembayaran
+    const newPayment = await prisma.payment.create({
+      data: {
+        reservationId: newReservation.id,
+        amount: amount, // Total harga dari frontend
+        paymentMethod: paymentMethod, // CASH, CREDIT_CARD, dll.
+        status: "PENDING", // Belum lunas
+        date: new Date(),
+      },
+    });
+
+    res.status(201).json({ reservation: newReservation, payment: newPayment });
+  } catch (error) {
+    console.error("Error creating online reservation:", error);
+    res.status(500).json({ message: "Gagal membuat reservasi", error });
   }
 };

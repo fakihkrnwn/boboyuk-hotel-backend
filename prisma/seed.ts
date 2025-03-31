@@ -1,115 +1,101 @@
 import { PrismaClient } from "@prisma/client";
+import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("Seeding database...");
+  // 🔹 Hash password default untuk admin
+  const hashedPassword = await bcrypt.hash("admin", 10);
 
-  // 🔹 Seed RoomType
-  const deluxeType = await prisma.roomType.create({
-    data: {
-      type: "Deluxe",
-      capacity: 2,
-      facility: ["AC", "WiFi", "TV"], // JSON format
-      price: 500000,
+  // 🔹 Seeding User (Admin & User)
+  const admin = await prisma.user.upsert({
+    where: { username: "admin" },
+    update: {},
+    create: {
+      username: "admin",
+      name: "Administrator",
+      password: hashedPassword,
+      role: "ADMIN",
     },
   });
 
-  const suiteType = await prisma.roomType.create({
+  const user = await prisma.user.upsert({
+    where: { username: "user" },
+    update: {},
+    create: {
+      username: "user",
+      name: "Guest User",
+      password: await bcrypt.hash("user123", 10),
+      role: "USER",
+    },
+  });
+
+  // 🔹 Seeding Room Types
+  const deluxeRoomType = await prisma.roomType.create({
     data: {
-      type: "Suite",
-      capacity: 4,
-      facility: ["AC", "WiFi", "TV", "Bathtub"],
+      type: "Deluxe Room",
+      capacity: 2,
+      facility: ["WiFi", "TV", "Mini Bar"],
       price: 1000000,
     },
   });
 
-  // 🔹 Seed Room
-  await prisma.room.createMany({
-    data: [
-      { roomNumber: 101, status: "AVAILABLE", roomTypeId: deluxeType.id },
-      { roomNumber: 102, status: "AVAILABLE", roomTypeId: suiteType.id },
-      { roomNumber: 103, status: "NEED_CLEAN", roomTypeId: deluxeType.id },
-    ],
-    skipDuplicates: true,
-  });
-
-  // 🔹 Seed User (Admin & Resepsionis)
-  await prisma.user.createMany({
-    data: [
-      { username: "admin", name: "Admin Hotel", password: "hashedpassword", role: "ADMIN" },
-      { username: "resepsionis", name: "Resepsionis", password: "hashedpassword", role: "USER" },
-    ],
-    skipDuplicates: true,
-  });
-
-  // 🔹 Seed Guest
-  const guest1 = await prisma.guest.create({
+  const suiteRoomType = await prisma.roomType.create({
     data: {
-      name: "Budi Santoso",
-      email: "budi@email.com",
-      phone: "081234567890",
-      address: "Jl. Merdeka No.10, Jakarta",
-      idCardNumber: "1234567890123456",
+      type: "Suite Room",
+      capacity: 4,
+      facility: ["WiFi", "TV", "Mini Bar", "Private Pool"],
+      price: 2500000,
     },
   });
 
-  const guest2 = await prisma.guest.create({
+  // 🔹 Seeding Rooms
+  const rooms = await prisma.room.createMany({
+    data: [
+      { roomNumber: 101, status: "AVAILABLE", roomTypeId: deluxeRoomType.id },
+      { roomNumber: 102, status: "AVAILABLE", roomTypeId: deluxeRoomType.id },
+      { roomNumber: 201, status: "NEED_CLEAN", roomTypeId: suiteRoomType.id },
+    ],
+  });
+
+  // 🔹 Seeding Guests
+  const guest = await prisma.guest.create({
     data: {
-      name: "Siti Aminah",
-      email: "siti@email.com",
-      phone: "082345678901",
-      address: "Jl. Diponegoro No.20, Bandung",
-      idCardNumber: "6543210987654321",
+      name: "John Doe",
+      email: "johndoe@example.com",
+      phone: "08123456789",
+      address: "Jl. Contoh No. 123, Jakarta",
+      idCardNumber: "1234567890",
     },
   });
 
-  // 🔹 Seed Reservation
-  const reservation1 = await prisma.reservation.create({
+  // 🔹 Seeding Reservation
+  const reservation = await prisma.reservation.create({
     data: {
       roomId: (await prisma.room.findFirst({ where: { roomNumber: 101 } }))!.id,
-      guestId: guest1.id,
-      checkIn: new Date("2025-03-15"),
-      checkOut: new Date("2025-03-18"),
-      status: "PENDING",
-      adults: 2,
-      children: 0,
-      notes: "Permintaan extra bed",
-    },
-  });
-
-  const reservation2 = await prisma.reservation.create({
-    data: {
-      roomId: (await prisma.room.findFirst({ where: { roomNumber: 102 } }))!.id,
-      guestId: guest2.id,
+      guestId: guest.id,
       checkIn: new Date("2025-04-01"),
       checkOut: new Date("2025-04-05"),
       status: "PENDING",
       adults: 2,
-      children: 1,
-      notes: "Permintaan kamar dekat lift",
+      children: 0,
+      notes: "Harap siapkan kamar sebelum kedatangan.",
+      reservationType: "ONLINE",
     },
   });
 
-  // 🔹 Seed Payment
-  await prisma.payment.createMany({
-    data: [
-      { reservationId: reservation1.id, amount: 500000, paymentMethod: "CREDIT_CARD", date: new Date(), status: "COMPLETED" },
-      { reservationId: reservation2.id, amount: 1000000, paymentMethod: "TRANSFER", date: new Date(), status: "PENDING" },
-    ],
-    skipDuplicates: true,
+  // 🔹 Seeding Payment
+  await prisma.payment.create({
+    data: {
+      reservationId: reservation.id,
+      amount: 1000000 * 4, // 4 malam
+      paymentMethod: "TRANSFER",
+      date: new Date(),
+      status: "PENDING",
+    },
   });
 
-  // 🔹 Seed Report
-  await prisma.report.createMany({
-    data: [
-      { reservationId: reservation1.id, income: 500000, dailyReportDate: new Date() },
-      { reservationId: reservation2.id, income: 1000000, dailyReportDate: new Date() },
-    ],
-    skipDuplicates: true,
-  });
-
-  console.log("✅ Seeding complete!");
+  console.log("✅ Seeding selesai!");
 }
 
 main()

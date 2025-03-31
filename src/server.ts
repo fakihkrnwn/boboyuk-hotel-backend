@@ -34,7 +34,7 @@ app.use("/api/guests", guestRoutes);
 app.use("/api/reservations", reservationRoutes);
 app.use("/api/payment", paymentRoutes);
 app.use("/api/auth", authRoutes);
-app.use("/api/online-reservations", onlineReservationRoutes); // ✅ Tambahkan rute baru
+// app.use("/api/online-reservations", onlineReservationRoutes); // ✅ Tambahkan rute baru
 
 app.get("/", (req, res) => {
   res.send("Hotel Management API is running");

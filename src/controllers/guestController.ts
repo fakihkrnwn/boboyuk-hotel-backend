@@ -56,7 +56,7 @@ export const findGuestByIdCard = async (req: Request, res: Response): Promise<vo
   const { idCardNumber } = req.params;
 
   try {
-    const guest = await prisma.guest.findUnique({
+    const guest = await prisma.guest.findFirst({
       where: { idCardNumber },
     });
 
@@ -76,7 +76,7 @@ export const findGuestByIdCard = async (req: Request, res: Response): Promise<vo
 export const getGuestById = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
-    const guest = await prisma.guest.findUnique({
+    const guest = await prisma.guest.findFirst({
       where: { id },
       include: { reservations: true },
     });
@@ -98,18 +98,18 @@ export const createGuest = async (req: Request, res: Response): Promise<void> =>
   try {
     const { name, email, phone, address, idCardNumber } = req.body;
 
-    // 🔹 Cek apakah ID Card sudah ada di database
-    let guest = await prisma.guest.findUnique({
-      where: { idCardNumber },
-    });
+    // // 🔹 Cek apakah ID Card sudah ada di database
+    // let guest = await prisma.guest.findFirst({
+    //   where: { idCardNumber },
+    // });
 
-    if (guest) {
-      res.status(409).json({ message: "Guest with this ID Card already exists" });
-      return;
-    }
+    // if (guest) {
+    //   res.status(409).json({ message: "Guest with this ID Card already exists" });
+    //   return;
+    // }
 
     // 🔹 Jika belum ada, buat guest baru
-    guest = await prisma.guest.create({
+    const guest = await prisma.guest.create({
       data: { name, email, phone, address, idCardNumber },
     });
 
