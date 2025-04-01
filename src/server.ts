@@ -9,7 +9,8 @@ import paymentRoutes from "./routes/paymentRoutes";
 import authRoutes from "./routes/authRoutes";
 import reportRoutes from "./routes/reportRoutes";
 import roomTypeRoutes from "./routes/roomTypeRoutes";
-import onlineReservationRoutes from "./routes/onlineReservationRoutes"; // ✅ Import rute baru
+// import onlineReservationRoutes from "./routes/onlineReservationRoutes"; // ✅ Import rute baru
+import emailRoutes from "./routes/emailRoutes";
 
 dotenv.config();
 
@@ -34,6 +35,8 @@ app.use("/api/guests", guestRoutes);
 app.use("/api/reservations", reservationRoutes);
 app.use("/api/payment", paymentRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/email", emailRoutes);
+
 // app.use("/api/online-reservations", onlineReservationRoutes); // ✅ Tambahkan rute baru
 
 app.get("/", (req, res) => {
