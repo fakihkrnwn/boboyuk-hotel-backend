@@ -8,8 +8,12 @@ export const getAllReservations = async (req: Request, res: Response) => {
   try {
     const reservations = await prisma.reservation.findMany({
       include: {
-        room: true, // Sertakan detail kamar
-        guest: true, // Sertakan detail tamu
+        room: {
+          include: {
+            roomType: true, // Sertakan detail tipe kamar dalam relasi room
+          },
+        },
+        guest: true,
         payment: true,
       },
     });

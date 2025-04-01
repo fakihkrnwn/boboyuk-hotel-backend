@@ -6,10 +6,10 @@ const router = express.Router();
 
 router.get("/", getGuests); //check
 router.get("/history", getGuestHistory); //check
-// router.get("/:id", getGuestById);
+router.get("/:id", getGuestById);
 router.get("/find/:idCardNumber", findGuestByIdCard); //check
 router.post("/", createGuest); //check
-// router.put("/:id", updateGuest);
+router.put("/:id", updateGuest);
 // router.delete("/:id", deleteGuest);
 
 export default router;
