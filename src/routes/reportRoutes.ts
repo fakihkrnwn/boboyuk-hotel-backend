@@ -1,7 +1,7 @@
 import express from "express";
 // import { createReport, getReports, getReportById, deleteReport, getReportSummary, getReportList } from "../controllers/reportController";
 import { getReportSummary, getReportList } from "../controllers/reportController";
-import { authMiddleware } from "../middleware/authMiddleware";
+import { authMiddleware, adminMiddleware } from "../middleware/authMiddleware";
 
 const router = express.Router();
 
@@ -11,8 +11,8 @@ const router = express.Router();
 // router.delete("/:id", authMiddleware, deleteReport);
 // router.post("/", createReport);
 // router.get("/", getReports);
-router.get("/summary", getReportSummary);
-router.get("/list", getReportList);
+router.get("/summary", authMiddleware, adminMiddleware, getReportSummary);
+router.get("/list", authMiddleware, adminMiddleware, getReportList);
 // router.get("/:id", getReportById);
 // router.delete("/:id", deleteReport);
 

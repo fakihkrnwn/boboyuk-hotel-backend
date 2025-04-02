@@ -16,27 +16,6 @@ export const getRoomTypes = async (_req: Request, res: Response) => {
   }
 };
 
-// ✅ Dapatkan detail jenis kamar berdasarkan ID
-export const getRoomTypeById = async (req: Request, res: Response): Promise<void> => {
-  try {
-    const { id } = req.params;
-    const roomType = await prisma.roomType.findUnique({
-      where: { id },
-      include: { Room: true },
-    });
-
-    if (!roomType) {
-      res.status(404).json({ message: "Jenis kamar tidak ditemukan" });
-      return;
-    }
-
-    res.json(roomType);
-  } catch (error) {
-    console.error("Error fetching room type:", error);
-    res.status(500).json({ message: "Gagal mendapatkan data jenis kamar", error });
-  }
-};
-
 // ✅ Tambahkan jenis kamar baru
 export const createRoomType = async (req: Request, res: Response) => {
   try {

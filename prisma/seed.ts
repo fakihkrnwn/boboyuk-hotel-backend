@@ -19,17 +19,6 @@ async function main() {
     },
   });
 
-  const user = await prisma.user.upsert({
-    where: { username: "user" },
-    update: {},
-    create: {
-      username: "user",
-      name: "Guest User",
-      password: await bcrypt.hash("user123", 10),
-      role: "USER",
-    },
-  });
-
   // 🔹 Seeding Room Types
   const deluxeRoomType = await prisma.roomType.create({
     data: {

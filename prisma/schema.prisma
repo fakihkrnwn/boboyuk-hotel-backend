@@ -18,11 +18,10 @@ model User {
   username String @unique
   name     String
   password String
-  role     Role   @default(USER)
+  role     Role   @default(ADMIN)
 }
 
 enum Role {
-  USER
   ADMIN
 }
 

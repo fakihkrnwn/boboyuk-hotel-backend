@@ -1,38 +1,23 @@
 import express from "express";
-import {
-  getAllReservations,
-  getCheckInToday,
-  getGuestStatsLast7Days,
-  getReservationById,
-  getInvoiceByReservationId,
-  getReservationPaymentDetails,
-  createReservation,
-  updateReservation,
-  updateReservationStatus,
-  addGuestToReservation,
-  deleteReservation,
-} from "../controllers/reservationController";
-import {} from "../middleware/authMiddleware";
+import { getAllReservations, getCheckInToday, getGuestStatsLast7Days, getReservationById, createReservation, updateReservation, updateReservationStatus, deleteReservation } from "../controllers/reservationController";
+import { authMiddleware, adminMiddleware } from "../middleware/authMiddleware";
 
 const router = express.Router();
 
 // 🔹 GET Routes (Ambil Data)
-router.get("/", getAllReservations); // Ambil semua reservasi
-router.get("/checkin-today", getCheckInToday); // Ambil tamu yang check-in hari ini
-router.get("/guest-stats", getGuestStatsLast7Days); // Statistik tamu 7 hari terakhir
-router.get("/:id", getReservationById); // Ambil reservasi berdasarkan ID
-router.get("/:id/invoice", getInvoiceByReservationId); // Ambil invoice reservasi
-router.get("/:id/payment", getReservationPaymentDetails); // Detail pembayaran reservasi
+router.get("/", authMiddleware, adminMiddleware, getAllReservations); // Ambil semua reservasi CHECK
+router.get("/checkin-today", authMiddleware, adminMiddleware, getCheckInToday); // Ambil tamu yang check-in hari ini CHECK
+router.get("/guest-stats", authMiddleware, adminMiddleware, getGuestStatsLast7Days); // Statistik tamu 7 hari terakhir CHECK
+router.get("/:id", authMiddleware, adminMiddleware, getReservationById); // Ambil reservasi berdasarkan ID CHECK
 
 // 🔹 POST Routes (Tambah Data)
-router.post("/", createReservation); // Buat reservasi baru
-router.post("/:id/guest", addGuestToReservation); // Tambah tamu ke reservasi
+router.post("/", createReservation); // Buat reservasi baru CHECK USER CAN CREATE RESERVATION HIMSELF
 
 // 🔹 PUT Routes (Update Data)
-router.put("/:id/status", updateReservationStatus); // Update status reservasi (misalnya Check In, Check Out)
-router.put("/:id", updateReservation); // Update reservasi (misalnya ubah tanggal check-in/check-out)
+router.put("/:id/status", authMiddleware, adminMiddleware, updateReservationStatus); // Update status reservasi (misalnya Check In, Check Out) CHECK
+router.put("/:id", authMiddleware, adminMiddleware, updateReservation); // Update reservasi (misalnya ubah tanggal check-in/check-out) CHECK
 
 // 🔹 DELETE Routes (Hapus Data)
-router.delete("/:id", deleteReservation); // Hapus reservasi
+router.delete("/:id", authMiddleware, adminMiddleware, deleteReservation); // Hapus reservasi
 
 export default router;

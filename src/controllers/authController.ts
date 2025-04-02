@@ -59,7 +59,7 @@ export const register = async (req: Request, res: Response): Promise<void> => {
         username,
         name,
         password: hashedPassword,
-        role: "USER", // Default role USER
+        role: "ADMIN", // Default role USER
       },
     });
 
