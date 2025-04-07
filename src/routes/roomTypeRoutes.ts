@@ -1,12 +1,12 @@
 import express from "express";
 import { getRoomTypes, createRoomType, updateRoomType, deleteRoomType } from "../controllers/roomTypeController";
-import { authMiddleware, adminMiddleware } from "../middleware/authMiddleware";
+import { authMiddleware } from "../middleware/authMiddleware";
 
 const router = express.Router();
 
 router.get("/", getRoomTypes);
-router.post("/", authMiddleware, adminMiddleware, createRoomType);
-router.put("/:id", authMiddleware, adminMiddleware, updateRoomType);
-router.delete("/:id", authMiddleware, adminMiddleware, deleteRoomType);
+router.post("/", authMiddleware, createRoomType);
+router.put("/:id", authMiddleware, updateRoomType);
+router.delete("/:id", authMiddleware, deleteRoomType);
 
 export default router;

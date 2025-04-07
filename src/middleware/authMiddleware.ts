@@ -7,6 +7,11 @@ const SECRET_KEY = process.env.JWT_SECRET || "secret_key";
 export const authMiddleware = (req: Request, res: Response, next: NextFunction): void => {
   const authHeader = req.headers.authorization;
 
+  const apiKey = req.headers["x-api-key"];
+  if (apiKey === process.env.PUBLIC_API_KEY) {
+    return next();
+  }
+
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     res.status(403).json({ message: "Unauthorized" });
     return;
@@ -27,16 +32,4 @@ export const authMiddleware = (req: Request, res: Response, next: NextFunction):
     res.status(403).json({ message: "Invalid token" });
     return;
   }
-};
-
-// ✅ Middleware untuk proteksi API yang hanya bisa diakses oleh admin
-export const adminMiddleware = (req: Request, res: Response, next: NextFunction): void => {
-  const user = (req as any).user;
-
-  if (!user || user.role !== "ADMIN") {
-    res.status(403).json({ message: "Access denied. Admins only." });
-    return;
-  }
-
-  next();
 };
