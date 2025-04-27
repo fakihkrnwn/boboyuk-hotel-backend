@@ -69,6 +69,12 @@ export const createReservation = async (req: Request, res: Response): Promise<vo
     //   return;
     // }
 
+    const room = await prisma.room.findUnique({ where: { id: roomId } });
+    if (!room) {
+      res.status(404).json({ message: "Kamar tidak ditemukan" });
+      return;
+    }
+
     // Cek apakah tamu sudah terdaftar
     const guest = await prisma.guest.findUnique({ where: { id: guestId } });
     if (!guest) {
@@ -148,7 +154,7 @@ export const updateReservationStatus = async (req: Request, res: Response) => {
           data: { status: "AVAILABLE" },
         });
         console.log(`✅ Room ${updatedReservation.roomId} kembali AVAILABLE`);
-      }, 30000);
+      }, 100000);
     }
 
     res.json({ message: `Reservasi diperbarui menjadi ${status}` });
