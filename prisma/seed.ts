@@ -4,6 +4,13 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
+  await prisma.payment.deleteMany();
+  await prisma.reservation.deleteMany();
+  await prisma.guest.deleteMany();
+  await prisma.room.deleteMany();
+  await prisma.roomType.deleteMany();
+  await prisma.user.deleteMany();
+
   // 🔹 Hash password default untuk admin
   const hashedPassword = await bcrypt.hash("admin", 10);
 
@@ -50,10 +57,10 @@ async function main() {
   // 🔹 Seeding Rooms
   const rooms = await prisma.room.createMany({
     data: [
-      { roomNumber: 101, status: "OCCUPIED", roomTypeId: deluxeRoomType.id },
+      { roomNumber: 101, status: "AVAILABLE", roomTypeId: deluxeRoomType.id },
       { roomNumber: 102, status: "AVAILABLE", roomTypeId: deluxeRoomType.id },
       { roomNumber: 201, status: "AVAILABLE", roomTypeId: suiteRoomType.id },
-      { roomNumber: 202, status: "OCCUPIED", roomTypeId: suiteRoomType.id },
+      { roomNumber: 202, status: "AVAILABLE", roomTypeId: suiteRoomType.id },
       { roomNumber: 301, status: "AVAILABLE", roomTypeId: superiorRoomType.id },
       { roomNumber: 302, status: "AVAILABLE", roomTypeId: superiorRoomType.id },
     ],
@@ -79,6 +86,33 @@ async function main() {
       idCardNumber: "",
     },
   });
+  const guest3 = await prisma.guest.create({
+    data: {
+      name: "Cristiano Ronaldo",
+      email: "ronaldo@example.com",
+      phone: "081234567891",
+      address: "Jl. Sejahtera, Makassar",
+      idCardNumber: "",
+    },
+  });
+  const guest4 = await prisma.guest.create({
+    data: {
+      name: "Lamine Yamal",
+      email: "yamal@example.com",
+      phone: "081234567891",
+      address: "Copa del rey, Portugal",
+      idCardNumber: "55553235",
+    },
+  });
+  const guest5 = await prisma.guest.create({
+    data: {
+      name: "Albert Einstein",
+      email: "albert@example.com",
+      phone: "081223667891",
+      address: "Jl. Manggis, Bogor",
+      idCardNumber: "2121321",
+    },
+  });
 
   // 🔹 Seeding Reservations
   const reservation1 = await prisma.reservation.create({
@@ -97,7 +131,7 @@ async function main() {
 
   const reservation2 = await prisma.reservation.create({
     data: {
-      roomId: (await prisma.room.findFirst({ where: { roomNumber: 202 } }))!.id,
+      roomId: (await prisma.room.findFirst({ where: { roomNumber: 102 } }))!.id,
       guestId: guest2.id,
       checkIn: new Date("2025-04-10"),
       checkOut: new Date("2025-04-15"),
@@ -106,6 +140,45 @@ async function main() {
       children: 1,
       notes: "Request extra bed untuk anak.",
       reservationType: "ONLINE",
+    },
+  });
+  const reservation3 = await prisma.reservation.create({
+    data: {
+      roomId: (await prisma.room.findFirst({ where: { roomNumber: 201 } }))!.id,
+      guestId: guest3.id,
+      checkIn: new Date("2025-04-10"),
+      checkOut: new Date("2025-04-15"),
+      status: "PENDING",
+      adults: 2,
+      children: 1,
+      notes: "Request extra bed untuk anak.",
+      reservationType: "ONLINE",
+    },
+  });
+  const reservation4 = await prisma.reservation.create({
+    data: {
+      roomId: (await prisma.room.findFirst({ where: { roomNumber: 202 } }))!.id,
+      guestId: guest4.id,
+      checkIn: new Date("2025-04-10"),
+      checkOut: new Date("2025-04-15"),
+      status: "PENDING",
+      adults: 2,
+      children: 1,
+      notes: "Request extra bed untuk anak.",
+      reservationType: "ONLINE",
+    },
+  });
+  const reservation5 = await prisma.reservation.create({
+    data: {
+      roomId: (await prisma.room.findFirst({ where: { roomNumber: 302 } }))!.id,
+      guestId: guest5.id,
+      checkIn: new Date("2025-04-10"),
+      checkOut: new Date("2025-04-15"),
+      status: "PENDING",
+      adults: 2,
+      children: 1,
+      notes: "Request extra bed untuk anak.",
+      reservationType: "WALK_IN",
     },
   });
 
@@ -125,6 +198,33 @@ async function main() {
       reservationId: reservation2.id,
       amount: 1500000 * 5, // 5 malam
       paymentMethod: "CREDIT_CARD",
+      date: new Date(),
+      status: "PENDING",
+    },
+  });
+  await prisma.payment.create({
+    data: {
+      reservationId: reservation3.id,
+      amount: 1500000 * 2, // 5 malam
+      paymentMethod: "CREDIT_CARD",
+      date: new Date(),
+      status: "PENDING",
+    },
+  });
+  await prisma.payment.create({
+    data: {
+      reservationId: reservation4.id,
+      amount: 1500000 * 1, // 5 malam
+      paymentMethod: "CREDIT_CARD",
+      date: new Date(),
+      status: "PENDING",
+    },
+  });
+  await prisma.payment.create({
+    data: {
+      reservationId: reservation5.id,
+      amount: 1500000 * 1, // 5 malam
+      paymentMethod: "CASH",
       date: new Date(),
       status: "PENDING",
     },
