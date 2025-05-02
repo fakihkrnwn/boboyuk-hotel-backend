@@ -1,5 +1,7 @@
 # Sistem Manajemen Hotel – Backend
 
+Run this backend app first before running frontend!
+
 ## Prerequisites
 
 Make sure it has installed:
@@ -20,8 +22,6 @@ Pastikan MySQL sudah aktif. Jika Anda menggunakan XAMPP, ikuti langkah berikut:
 4. Pastikan statusnya berubah menjadi Running (akan berwarna hijau).
 5. Secara default, MySQL akan berjalan di localhost pada port 3306.
 
-### 1.0 Run MySQL
-
 ### 1.1 Clone Repository
 
 ```sh
@@ -39,11 +39,9 @@ npm install .
 
 1. Create your .env file
 
-```sh
-touch .env
-```
+![test](env%20here.png)
 
-2. Copy and paste below into your .env file
+2. Open your .env file and then copy and paste below into your .env file
 
 ```sh
 DATABASE_URL="mysql://root:password@localhost:3306/sistem-manajemen-hotel" # sesuaikan dengan mysql anda
@@ -76,16 +74,18 @@ npx prisma generate
 npx prisma migrate dev --name init
 ```
 
-### 1.6 Seed Database
-
-```sh
-npx prisma db seed
-```
-
-### 1.4 Run the App
+### 1.6 Run the App
 
 ```sh
 npm run dev
 ```
 
 Server akan berjalan di http://localhost:5000.
+
+---
+
+### Untuk inisialisasi ulang database, jalankan perintah berikut
+
+```sh
+npx prisma db seed
+```
