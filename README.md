@@ -39,7 +39,7 @@ npm install .
 
 1. Create your .env file
 
-![test](env%20here.png)
+![env here](https://github.com/user-attachments/assets/6ed39469-5cc9-4b71-8317-0c61cc36aed1)
 
 2. Open your .env file and then copy and paste below into your .env file
 
