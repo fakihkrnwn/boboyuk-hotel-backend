@@ -1,6 +1,6 @@
 # Sistem Manajemen Hotel – Backend
 
-Run this backend app first before running frontend!
+❗❗❗Run this backend app first before running frontend!
 
 ## Prerequisites
 
