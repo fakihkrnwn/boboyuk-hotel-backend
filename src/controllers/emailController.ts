@@ -4,11 +4,15 @@ import PDFDocument from "pdfkit";
 import { Readable } from "stream";
 
 // Konfigurasi transporter untuk SMTP
+if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+  throw new Error("EMAIL_USER and EMAIL_PASS must be defined in the environment variables.");
+}
+
 const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
-    user: process.env.EMAIL_USER, // Pastikan ada di .env
-    pass: process.env.EMAIL_PASS, // Pastikan ada di .env
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
   },
 });
 
@@ -48,6 +52,11 @@ export const sendPaymentConfirmation = async (req: Request, res: Response): Prom
   }
 
   try {
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+      console.error("Missing EMAIL_USER or EMAIL_PASS in environment variables.");
+      res.status(500).json({ message: "Email service not configured properly" });
+      return;
+    }
     // Pastikan PDF dibuat sebelum dikirim
     const pdfBuffer = await generateInvoicePDF({ email, name, price, checkIn, checkOut, roomType, roomNumber });
 

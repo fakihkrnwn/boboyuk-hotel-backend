@@ -1,6 +1,6 @@
 import express from "express";
 import { createPayment, getPayments, getPaymentById, updatePaymentStatus, deletePayment } from "../controllers/paymentController";
-import { authMiddleware, adminMiddleware } from "../middleware/authMiddleware";
+import { authMiddleware } from "../middleware/authMiddleware";
 
 const router = express.Router();
 
@@ -11,9 +11,9 @@ const router = express.Router();
 // router.delete("/:id", authMiddleware, deletePayment);
 
 router.post("/", createPayment); // CHECK USER CAN CREATE PAYMENT
-router.get("/", authMiddleware, adminMiddleware, getPayments);
+router.get("/", authMiddleware, getPayments);
 // router.get("/:id", getPaymentById);
-router.patch("/:id", authMiddleware, adminMiddleware, updatePaymentStatus); // CHECK
+router.patch("/:id", authMiddleware, updatePaymentStatus); // CHECK
 // router.delete("/:id", deletePayment);
 
 export default router;
