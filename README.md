@@ -80,7 +80,7 @@ npx prisma migrate dev --name init
 npm run dev
 ```
 
-Server akan berjalan di http://localhost:5000.
+Server akan berjalan di http://localhost:8080.
 
 ---
 
