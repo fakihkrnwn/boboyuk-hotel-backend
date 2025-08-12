@@ -25,7 +25,7 @@ Pastikan MySQL sudah aktif. Jika Anda menggunakan XAMPP, ikuti langkah berikut:
 ### 1.1 Clone Repository
 
 ```sh
-git clone https://github.com/codenito-id/sistem-manajemen-hotel-backend.git
+git clone https://github.com/fakihkrnwn/sistem-manajemen-hotel-backend.git
 cd sistem-manajemen-hotel-backend
 ```
 
