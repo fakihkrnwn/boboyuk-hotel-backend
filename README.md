@@ -1,7 +1,5 @@
 # Boboyuk Hotel – Backend
 
-❗❗❗Run this backend app first before running frontend!
-
 ## Prerequisites
 
 Make sure it has installed:
