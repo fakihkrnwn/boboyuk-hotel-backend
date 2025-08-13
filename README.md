@@ -1,4 +1,4 @@
-# Sistem Manajemen Hotel – Backend
+# Boboyuk Hotel – Backend
 
 ❗❗❗Run this backend app first before running frontend!
 
@@ -25,8 +25,8 @@ Pastikan MySQL sudah aktif. Jika Anda menggunakan XAMPP, ikuti langkah berikut:
 ### 1.1 Clone Repository
 
 ```sh
-git clone https://github.com/fakihkrnwn/sistem-manajemen-hotel-backend.git
-cd sistem-manajemen-hotel-backend
+git clone https://github.com/fakihkrnwn/boboyuk-hotel-backend.git
+cd boboyuk-hotel-backend
 ```
 
 ### 1.2 Install Dependencies
@@ -37,11 +37,7 @@ npm install .
 
 ### 1.3 Env Configuration
 
-1. Create your .env file
-
-![env here](https://github.com/user-attachments/assets/6ed39469-5cc9-4b71-8317-0c61cc36aed1)
-
-2. Open your .env file and then copy and paste below into your .env file
+1. Create your .env file and then copy and paste below into your .env file
 
 ```sh
 DATABASE_URL="mysql://root:password@localhost:3306/sistem-manajemen-hotel" # sesuaikan dengan mysql anda
