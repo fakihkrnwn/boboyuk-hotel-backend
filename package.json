@@ -1,5 +1,5 @@
 {
-  "name": "sistem-manajemen-hotel-backend",
+  "name": "boboyuk-hotel-backend",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
@@ -10,16 +10,16 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/codenito-id/sistem-manajemen-hotel-backend.git"
+    "url": "git+https://github.com/fakihkrnwn/boboyuk-hotel-backend.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/codenito-id/sistem-manajemen-hotel-backend/issues"
+    "url": "https://github.com/fakihkrnwn/boboyuk-hotel-backend/issues"
   },
-  "homepage": "https://github.com/codenito-id/sistem-manajemen-hotel-backend#readme",
+  "homepage": "https://github.com/fakihkrnwn/boboyuk-hotel-backend#readme",
   "dependencies": {
     "@prisma/client": "^6.4.1",
     "bcrypt": "^5.1.1",
